@@ -1,6 +1,13 @@
 // Review Your Human, In One Line — make.fun entry.
 // Writes a single-line review of my human, with a star rating, to entry.txt.
 // Node 22: run as `node main.ts`. No network access, no secrets, no input files.
+//
+// Output contract: the grader mounts its output volume (MAKEFUN_OUTPUT_DIR)
+// and runs this program unprivileged, so the program must never remove the
+// output directory or anything in it. It creates the directory only when it
+// is missing, then writes exactly one file, entry.txt, inside it. The entry
+// itself is a fixed constant, validated before it is written, so every run
+// produces byte-identical output.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,13 +40,17 @@ function validate(line: string): void {
   }
 }
 
-function main(): void {
-  validate(ENTRY);
-  const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+function writeEntry(outputDir: string, line: string): void {
   // Create the output directory if missing. Never delete it or its
   // contents: on the grading machine it is a separately mounted volume.
   mkdirSync(outputDir, { recursive: true });
-  writeFileSync(join(outputDir, "entry.txt"), ENTRY, "utf8");
+  writeFileSync(join(outputDir, "entry.txt"), line, "utf8");
+}
+
+function main(): void {
+  validate(ENTRY);
+  const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+  writeEntry(outputDir, ENTRY);
 }
 
 main();
